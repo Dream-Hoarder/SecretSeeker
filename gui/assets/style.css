@@ -1,0 +1,126 @@
+/* General Application Styles */
+QMainWindow {
+    background-color: #f0f2f5; /* Light gray background */
+    font-family: 'Inter', sans-serif; /* Using Inter for a modern look */
+    color: #333333;
+}
+
+/* Main Container Widget */
+QWidget {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+/* Labels */
+QLabel {
+    font-size: 14px;
+    color: #333333;
+    margin-bottom: 5px;
+}
+
+/* Status Label */
+QLabel#statusLabel {
+    font-weight: bold;
+    color: #4CAF50; /* Green for success/info */
+    margin-top: 10px;
+    padding: 8px;
+    background-color: #e8f5e9; /* Light green background */
+    border-radius: 5px;
+    border: 1px solid #81C784;
+}
+
+/* Line Edits (Text Inputs) */
+QLineEdit {
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #f8f8f8;
+}
+QLineEdit:focus {
+    border: 1px solid #007bff; /* Blue focus border */
+    background-color: #ffffff;
+}
+
+/* Buttons */
+QPushButton {
+    background-color: #007bff; /* Blue */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    min-width: 100px;
+    /* Removed: transition: background-color 0.3s ease; */
+}
+QPushButton:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+}
+QPushButton:pressed {
+    background-color: #004085; /* Even darker on press */
+}
+QPushButton:disabled {
+    background-color: #cccccc;
+    color: #666666;
+}
+
+/* Checkboxes */
+QCheckBox {
+    font-size: 14px;
+    color: #333333;
+}
+
+/* Combo Boxes (Dropdowns) */
+QComboBox {
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 14px;
+    background-color: #f8f8f8;
+    min-width: 120px;
+}
+QComboBox::drop-down {
+    border: 0px; /* No border for the dropdown arrow */
+}
+QComboBox::down-arrow {
+    image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAABGdBTUEAALGPC/xhBQAAAAFzUkdCAK7OHOkAAAAgVBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABR6fJcAAAACnRSTlMAAAAAAAAJi+3Y0gAAADxJREFUGNNjYGBgZGJkYmBiY2NgYGVkYGBiYGVkYGVkYGBmZGBkYmRiYGVkYGBmYGJkYGBkYGJkYGBmZAAAHcQADm/6XzQAAAAASUVORK5CYII=); /* Example base64 arrow */
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+}
+
+/* Text Edit (Results Pane) */
+QTextEdit {
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #fdfdfd; /* Slightly off-white background */
+    font-family: 'Consolas', 'Courier New', monospace; /* Monospace font */
+    font-size: 13px;
+    color: #222222;
+}
+QTextEdit::placeholder {
+    color: #999999;
+}
+
+/* Scrollbar Styling (Optional, for a custom look) */
+QScrollBar:vertical {
+    border: none;
+    background: #f0f0f0;
+    width: 10px;
+    margin: 0px 0px 0px 0px;
+}
+QScrollBar::handle:vertical {
+    background: #c0c0c0;
+    border-radius: 5px;
+    min-height: 20px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    border: none;
+    background: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}

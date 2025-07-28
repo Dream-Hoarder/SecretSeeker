@@ -1,0 +1,212 @@
+import json
+import os
+from typing import List, Dict, Any
+
+def generate_html_report(scan_results: List[Dict[str, Any]], output_filepath: str) -> None:
+    """
+    Generates an HTML report from the scan results.
+
+    Args:
+        scan_results (List[Dict[str, Any]]): A list of dictionaries, where each
+                                             dictionary represents a found token.
+        output_filepath (str): The full path where the HTML report should be saved.
+    """
+    html_content = f"""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecretSeeker Scan Report</title>
+    <style>
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }}
+        .container {{
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }}
+        h1 {{
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }}
+        .summary {{
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            color: #2e7d32;
+        }}
+        .summary p {{
+            margin: 5px 0;
+        }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }}
+        th, td {{
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }}
+        th {{
+            background-color: #4CAF50; /* Green header */
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }}
+        tr:nth-child(even) {{
+            background-color: #f9f9f9;
+        }}
+        tr:hover {{
+            background-color: #f0f0f0;
+        }}
+        .no-results {{
+            text-align: center;
+            padding: 30px;
+            font-size: 1.2em;
+            color: #777;
+            background-color: #fdfde6;
+            border: 1px solid #fcecae;
+            border-radius: 8px;
+        }}
+        .footer {{
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: #777;
+        }}
+        .token-match {{
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #e0e0e0;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.95em;
+            color: #c0392b; /* Reddish for emphasis */
+            word-break: break-all; /* Break long tokens */
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SecretSeeker Scan Report</h1>
+        <div class="summary">
+            <p><strong>Scan Date:</strong> {os.path.basename(output_filepath).split('_')[1].split('.')[0] if '_' in os.path.basename(output_filepath) else 'N/A'}</p>
+            <p><strong>Total Tokens Found:</strong> {len(scan_results)}</p>
+        </div>
+    """
+
+    if not scan_results:
+        html_content += """
+        <div class="no-results">
+            <p>No potential tokens were found during this scan.</p>
+            <p>Keep up the good work!</p>
+        </div>
+        """
+    else:
+        html_content += """
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Token Type</th>
+                    <th>File Path</th>
+                    <th>Line</th>
+                    <th>Match</th>
+                </tr>
+            </thead>
+            <tbody>
+        """
+        for i, token in enumerate(scan_results):
+            # Escape HTML characters in file path and match to prevent XSS and display issues
+            file_path_escaped = token.get('source', 'N/A').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            match_escaped = token.get('match', 'N/A').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+            html_content += f"""
+                <tr>
+                    <td>{i + 1}</td>
+                    <td>{token.get('tokenType', 'N/A')}</td>
+                    <td>{file_path_escaped}</td>
+                    <td>{token.get('line', 'N/A')}</td>
+                    <td><code class="token-match">{match_escaped}</code></td>
+                </tr>
+            """
+        html_content += """
+            </tbody>
+        </table>
+        """
+
+    html_content += f"""
+        <div class="footer">
+            <p>Report generated by SecretSeeker on {json.dumps(os.path.basename(output_filepath).split('_')[1].split('.')[0] if '_' in os.path.basename(output_filepath) else 'N/A')}</p>
+        </div>
+    </div>
+</body>
+</html>
+    """
+
+    try:
+        # Ensure the directory exists before writing the file
+        output_dir = os.path.dirname(output_filepath)
+        if output_dir and not os.path.exists(output_dir):
+            os.makedirs(output_dir)
+
+        with open(output_filepath, 'w', encoding='utf-8') as f:
+            f.write(html_content)
+        print(f"HTML report saved to: {output_filepath}")
+    except Exception as e:
+        print(f"Error saving HTML report to {output_filepath}: {e}", file=sys.stderr)
+        raise # Re-raise to be caught by the calling GUI/scanner
+
+# Example usage (for testing this module directly)
+if __name__ == "__main__":
+    # Dummy scan results for testing
+    dummy_results = [
+        {
+            "source": "C:\\test_data\\config.txt",
+            "tokenType": "API_KEY_GENERIC",
+            "match": "abcdef1234567890abcdef1234567890",
+            "line": 10,
+            "startChar": 5,
+            "endChar": 37
+        },
+        {
+            "source": "C:\\Users\\user\\wallet.ldb",
+            "tokenType": "ETHEREUM_ADDRESS",
+            "match": "0x742d35Cc6634C0532925a3b844Bc454e4438f444",
+            "line": 1,
+            "startChar": 123,
+            "endChar": 165
+        },
+        {
+            "source": "/var/log/app.log",
+            "tokenType": "PASSWORD_GENERIC",
+            "match": "password='MyStrongPass123!'",
+            "line": 55,
+            "startChar": 20,
+            "endChar": 46
+        }
+    ]
+
+    # Test with results
+    print("--- Generating HTML report with results ---")
+    generate_html_report(dummy_results, os.path.join(os.getcwd(), "output", "secretseeker_report_with_results.html"))
+
+    # Test with no results
+    print("\n--- Generating HTML report with no results ---")
+    generate_html_report([], os.path.join(os.getcwd(), "output", "secretseeker_report_no_results.html"))
+
