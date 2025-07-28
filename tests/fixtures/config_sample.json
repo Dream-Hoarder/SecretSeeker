@@ -1,0 +1,9 @@
+{
+  "wallets": [
+    {
+      "name": "MetaMask",
+      "address": "0xABCDEF1234567890ABCDEF1234567890ABCDEF12",
+      "tokens": ["USDT", "DAI", "UNI"]
+    }
+  ]
+}
